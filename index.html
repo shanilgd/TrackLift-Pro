@@ -24,11 +24,18 @@
             <div>
                 <h1>
                     <i class="fa-solid fa-train" style="color: #60a5fa;"></i> TrackLift Pro
-                    <span id="app-version" class="version-tag">v1.0.5</span>
+                    <span id="app-version" class="version-tag">v1.1.0</span>
                 </h1>
                 <p class="subtitle">Vertical Rail Profile Optimizer</p>
             </div>
             <div class="header-actions">
+                <button id="btn-save-project" class="btn secondary">
+                    <i class="fa-solid fa-floppy-disk" style="color: #60a5fa;"></i> Save Project
+                </button>
+                <button id="btn-load-project" class="btn secondary">
+                    <i class="fa-solid fa-folder-open" style="color: #fbbf24;"></i> Load Project
+                </button>
+                <input type="file" id="project-upload" accept=".tlp" style="display: none;">
                 <button id="btn-check-updates" class="btn secondary">
                     <i class="fa-solid fa-cloud-arrow-down" style="color: #60a5fa;"></i> Updates
                 </button>
@@ -44,342 +51,435 @@
             </div>
         </header>
 
+        <!-- Workspace Navigation Tabs -->
+        <nav id="workspace-tabs" class="workspace-tabs" aria-label="Workspace Navigation">
+            <button type="button" class="tab-btn active" data-tab="tab-setup" id="tab-btn-setup">
+                <i class="fa-solid fa-sliders"></i> Setup &amp; Constraints
+            </button>
+            <button type="button" class="tab-btn hidden" data-tab="tab-data" id="tab-btn-data">
+                <i class="fa-solid fa-pen-to-square"></i> Data Entry &amp; Optimizer
+            </button>
+            <button type="button" class="tab-btn hidden" data-tab="tab-results" id="tab-btn-results">
+                <i class="fa-solid fa-square-poll-vertical"></i> Optimization Results
+            </button>
+            <button type="button" class="tab-btn hidden" data-tab="tab-profile" id="tab-btn-profile">
+                <i class="fa-solid fa-chart-line"></i> Vertical Profile
+            </button>
+            <button type="button" class="tab-btn hidden" data-tab="tab-lift" id="tab-btn-lift">
+                <i class="fa-solid fa-chart-column"></i> Lift / Lower Graph
+            </button>
+        </nav>
+
         <main>
-            <!-- Project Details Section -->
-            <section class="card project-card">
-                <div class="card-header">
-                    <h2><i class="fa-solid fa-briefcase"></i> Project Details</h2>
-                </div>
-                <div class="config-grid">
-                    <div class="input-group">
-                        <label>Zone</label>
-                        <input type="text" id="proj-zone" placeholder="e.g. SR">
+            <!-- TAB 1: Setup & Constraints -->
+            <div id="tab-setup" class="tab-panel">
+                <!-- Project Details Section -->
+                <section class="card project-card">
+                    <div class="card-header">
+                        <h2><i class="fa-solid fa-briefcase"></i> Project Details</h2>
                     </div>
-                    <div class="input-group">
-                        <label>Division</label>
-                        <input type="text" id="proj-division" placeholder="e.g. MAS">
-                    </div>
-                    <div class="input-group">
-                        <label>PWAY Section</label>
-                        <input type="text" id="proj-pway" placeholder="e.g. SPE">
-                    </div>
-                    <div class="input-group">
-                        <label>Block Section</label>
-                        <input type="text" id="proj-block" placeholder="e.g. MAS-GDR">
-                    </div>
-                    <div class="input-group">
-                        <label>Line/Track</label>
-                        <input type="text" id="proj-line" placeholder="e.g. UP">
-                    </div>
-                    <div class="input-group">
-                        <label>Km From</label>
-                        <input type="text" id="proj-km-from" placeholder="e.g. 100">
-                    </div>
-                    <div class="input-group">
-                        <label>Km To</label>
-                        <input type="text" id="proj-km-to" placeholder="e.g. 101">
-                    </div>
-                </div>
-            </section>
-
-            <!-- Configuration & Constraints Section -->
-            <section id="config-section" class="card config-card">
-                <div class="card-header">
-                    <h2><i class="fa-solid fa-sliders"></i> Configuration & Constraints</h2>
-                </div>
-                <div class="config-grid">
-                    <div class="input-group">
-                        <label for="start-chainage">Start Chainage (e.g. 500.000)</label>
-                        <input type="text" id="start-chainage" placeholder="500.000" value="500.000">
-                    </div>
-                    <div class="input-group">
-                        <label for="end-chainage">End Chainage (e.g. 500.100)</label>
-                        <input type="text" id="end-chainage" placeholder="500.100" value="500.100">
-                    </div>
-                    <div class="input-group">
-                        <label for="interval">Station Interval (m)</label>
-                        <input type="number" id="interval" placeholder="10" value="10" step="10" min="10" max="100">
-                    </div>
-                    <div class="input-group">
-                        <label for="max-lift">Max Track Lift (mm)</label>
-                        <input type="number" id="max-lift" placeholder="50" value="50" min="0" max="500">
-                    </div>
-                    <div class="input-group">
-                        <label for="max-lower">Max Track Lowering (mm)</label>
-                        <input type="number" id="max-lower" placeholder="0" value="0" min="0" max="500">
-                    </div>
-                </div>
-
-                <div class="config-grid" style="margin-top: 1rem; border-top: 1px solid var(--card-border); padding-top: 1rem;">
-                    <div class="input-group">
-                        <label for="limit-v20">20m Chord Versine Limit (mm)</label>
-                        <input type="number" id="limit-v20" placeholder="5" value="5" min="1" max="100">
-                    </div>
-                    <div class="input-group">
-                        <label for="limit-v80">80m Chord Versine Limit (mm)</label>
-                        <input type="number" id="limit-v80" placeholder="40" value="40" min="5" max="200">
-                    </div>
-                    <div class="input-group">
-                        <label for="limit-sd20">20m SD Limit (per 200m block) (mm)</label>
-                        <input type="number" id="limit-sd20" placeholder="2" value="2" min="0.5" max="50" step="0.1">
-                    </div>
-                    <div class="input-group">
-                        <label for="limit-sd80">80m SD Limit (per 200m block) (mm)</label>
-                        <input type="number" id="limit-sd80" placeholder="20" value="20" min="1" max="100">
-                    </div>
-                </div>
-
-                <div class="action-bar">
-                    <div class="help-text">
-                        * Note: Chainage formats can be K+M (e.g. 500+010), Km decimal (e.g. 500.0100), or simple meters.
-                    </div>
-                    <div class="action-buttons">
-                        <button id="btn-generate" class="btn primary">
-                            <i class="fa-solid fa-table-cells"></i> Generate Grid
-                        </button>
-                        <button id="btn-download-template" class="btn secondary">
-                            <i class="fa-solid fa-file-excel"></i> Template
-                        </button>
-                        <input type="file" id="excel-upload" accept=".xlsx, .xls" style="display: none;">
-                        <button id="btn-import-excel" class="btn secondary">
-                            <i class="fa-solid fa-file-import"></i> Import Excel
-                        </button>
-                        <button id="btn-reset" class="btn secondary" style="background-color: var(--danger); color: white;">
-                            <i class="fa-solid fa-rotate-right"></i> Reset
-                        </button>
-                    </div>
-                </div>
-            </section>
-
-            <!-- Data Entry Section -->
-            <section id="data-entry-section" class="card hidden">
-                <div class="card-header" style="flex-wrap: wrap; gap: 10px; display: flex; justify-content: space-between; align-items: center;">
-                    <div style="display: flex; align-items: center; gap: 15px; flex-wrap: wrap;">
-                        <h2><i class="fa-solid fa-pen-to-square"></i> Data Entry</h2>
-                        <div class="search-container">
-                            <i class="fa-solid fa-magnifying-glass"></i>
-                            <input type="text" id="data-entry-search" placeholder="Search Chainage...">
+                    <div class="config-grid project-grid">
+                        <div class="input-group">
+                            <label>Zone</label>
+                            <input type="text" id="proj-zone" placeholder="e.g. SR">
+                        </div>
+                        <div class="input-group">
+                            <label>Division</label>
+                            <input type="text" id="proj-division" placeholder="e.g. MAS">
+                        </div>
+                        <div class="input-group">
+                            <label>PWAY Section</label>
+                            <input type="text" id="proj-pway" placeholder="e.g. SPE">
+                        </div>
+                        <div class="input-group">
+                            <label>Block Section</label>
+                            <input type="text" id="proj-block" placeholder="e.g. MAS-GDR">
+                        </div>
+                        <div class="input-group">
+                            <label>Line/Track</label>
+                            <input type="text" id="proj-line" placeholder="e.g. UP">
+                        </div>
+                        <div class="input-group">
+                            <label>Km From</label>
+                            <input type="text" id="proj-km-from" placeholder="e.g. 100">
+                        </div>
+                        <div class="input-group">
+                            <label>Km To</label>
+                            <input type="text" id="proj-km-to" placeholder="e.g. 101">
                         </div>
                     </div>
-                    <button id="btn-goto-opt" class="btn secondary" style="font-size: 0.9rem;">
-                        <i class="fa-solid fa-arrow-down"></i> Go to Optimization Panel
-                    </button>
-                </div>
-                <div class="table-container">
-                    <table id="data-entry-table">
-                        <thead>
-                            <tr>
-                                <th style="width: 60px;">Lock</th>
-                                <th style="width: 80px;">No.</th>
-                                <th>Chainage</th>
-                                <th>Existing Level (m)</th>
-                                <th>Proposed Level (m)</th>
-                                <th>Max Lift (mm)</th>
-                                <th>Max Lower (mm)</th>
-                                <th>Remark</th>
-                            </tr>
-                        </thead>
-                        <tbody id="data-entry-table-body">
-                            <!-- Dynamic rows loaded here -->
-                        </tbody>
-                    </table>
-                </div>
-            </section>
+                </section>
 
-            <!-- Optimizer Control Card -->
-            <section id="optimizer-section" class="card hidden">
-                <div class="card-header">
-                    <h2><i class="fa-solid fa-bolt"></i> Alignment Optimization Engine</h2>
-                    <div class="action-buttons">
-                        <button id="btn-back-to-config-top" class="btn secondary">
-                            <i class="fa-solid fa-arrow-up"></i> Back to Configuration
-                        </button>
-                        <button id="btn-run-solver" class="btn success">
-                            <i class="fa-solid fa-play"></i> Run Auto-Smoother
-                        </button>
-                        <button id="btn-stop-solver" class="btn danger hidden">
-                            <i class="fa-solid fa-stop"></i> Stop
-                        </button>
+                <!-- Configuration & Constraints Section -->
+                <section id="config-section" class="card config-card">
+                    <div class="card-header">
+                        <h2><i class="fa-solid fa-sliders"></i> Configuration & Constraints</h2>
                     </div>
-                </div>
-
-                <!-- Optimization Parameters -->
-                <div class="config-grid">
-                    <div class="input-group">
-                        <label for="opt-smooth-weight">Smoothness Emphasis Factor</label>
-                        <select id="opt-smooth-weight">
-                            <option value="1">Low (Allows more level changes, fits existing track closer)</option>
-                            <option value="10">Medium (Standard track alignment smoothing)</option>
-                            <option value="50">High (Flattens humps/dips aggressively, pushes towards limits)</option>
-                            <option value="200" selected>Extreme (Very flat vertical profile, maximum possible smoothing)</option>
-                        </select>
-                    </div>
-                    <div class="input-group">
-                        <label for="opt-iterations">Max Iterations</label>
-                        <input type="number" id="opt-iterations" value="1000" min="100" max="10000" step="100">
-                    </div>
-                    <div class="input-group">
-                        <label>Endpoint Boundary Conditions</label>
-                        <div style="font-size: 0.9rem; margin-top: 0.5rem; color: var(--text-muted);">
-                            <i class="fa-solid fa-lock" style="color: var(--warning);"></i> <b>Locked (0 lift/lower)</b> for first/last stations.
+                    <div class="config-grid config-grid-top">
+                        <div class="input-group">
+                            <label for="data-format">Chainage Format</label>
+                            <select id="data-format">
+                                <option value="kmm">Km/m (502.500, 502/500)</option>
+                                <option value="station">Station Number (1,2,3,A,B)</option>
+                            </select>
+                        </div>
+                        <div class="input-group">
+                            <label for="start-chainage" id="label-start-chainage">Start Chainage (502.500, 502/500)</label>
+                            <input type="text" id="start-chainage" placeholder="500.000" value="500.000">
+                        </div>
+                        <div class="input-group">
+                            <label for="end-chainage" id="label-end-chainage">End Chainage (502.500, 502/500)</label>
+                            <input type="text" id="end-chainage" placeholder="500.100" value="500.100">
+                        </div>
+                        <div class="input-group">
+                            <label for="interval">Station Interval (m)</label>
+                            <input type="number" id="interval" placeholder="10" value="10" step="10" min="1" max="100">
+                        </div>
+                        <div class="input-group">
+                            <label for="max-lift">Max Track Lift (mm)</label>
+                            <input type="number" id="max-lift" placeholder="50" value="50" min="0" max="500">
+                        </div>
+                        <div class="input-group">
+                            <label for="max-lower">Max Track Lowering (mm)</label>
+                            <input type="number" id="max-lower" placeholder="0" value="0" min="0" max="500">
                         </div>
                     </div>
-                </div>
 
-                <!-- Progress bar -->
-                <div id="solver-progress-card" class="progress-card hidden">
-                    <div class="progress-container">
-                        <div class="progress-bar-bg">
-                            <div id="solver-progress-fill" class="progress-bar-fill"></div>
+                    <div class="config-grid config-grid-limits">
+                        <div class="input-group">
+                            <label for="limit-v20">20m Chord Versine Limit (mm)</label>
+                            <input type="number" id="limit-v20" placeholder="5" value="5" min="1" max="100">
                         </div>
-                        <span id="solver-progress-text" class="progress-text">Optimizing: 0%</span>
-                    </div>
-                </div>
-            </section>
-
-            <!-- Dashboard Summary Statistics Section -->
-            <section id="stats-section" class="card hidden">
-                <div class="card-header">
-                    <h2><i class="fa-solid fa-chart-pie"></i> Optimization & Compliance Dashboard</h2>
-                </div>
-                <div class="summary-stats">
-                    <div id="stat-compliance" class="stat-box">
-                        <span class="stat-label">Compliance Status</span>
-                        <span id="val-compliance" class="stat-value">-</span>
-                    </div>
-                    <div class="stat-box">
-                        <span class="stat-label">Max Lift Achieved</span>
-                        <span id="val-max-lift" class="stat-value">0.0 mm</span>
-                    </div>
-                    <div class="stat-box">
-                        <span class="stat-label">Max Lower Achieved</span>
-                        <span id="val-max-lower" class="stat-value">0.0 mm</span>
-                    </div>
-                    <div id="stat-v20" class="stat-box">
-                        <span class="stat-label">Max 20m Versine</span>
-                        <span id="val-max-v20" class="stat-value">0.0 mm</span>
-                    </div>
-                    <div id="stat-v80" class="stat-box">
-                        <span class="stat-label">Max 80m Versine</span>
-                        <span id="val-max-v80" class="stat-value">0.0 mm</span>
-                    </div>
-                    <div id="stat-sd20" class="stat-box">
-                        <span class="stat-label">Max 20m Block SD</span>
-                        <span id="val-max-sd20" class="stat-value">0.0 mm</span>
-                    </div>
-                    <div id="stat-sd80" class="stat-box">
-                        <span class="stat-label">Max 80m Block SD</span>
-                        <span id="val-max-sd80" class="stat-value">0.0 mm</span>
-                    </div>
-                </div>
-            </section>
-
-            <!-- Chart / Profile Section -->
-            <section id="chart-section" class="card hidden">
-                <div class="card-header" style="flex-wrap: wrap; gap: 10px;">
-                    <div style="display: flex; align-items: center; gap: 15px; flex-wrap: wrap;">
-                        <h2><i class="fa-solid fa-chart-line"></i> Vertical Alignment Profiles</h2>
-                        <div class="search-container">
-                            <i class="fa-solid fa-magnifying-glass"></i>
-                            <input type="text" id="graph-search" placeholder="Go to Chainage (e.g. 500.520)">
+                        <div class="input-group">
+                            <label for="limit-v80">80m Chord Versine Limit (mm)</label>
+                            <input type="number" id="limit-v80" placeholder="40" value="40" min="5" max="200">
+                        </div>
+                        <div class="input-group">
+                            <label for="limit-sd20">20m SD Limit (per 200m block) (mm)</label>
+                            <input type="number" id="limit-sd20" placeholder="2" value="2" min="0.5" max="50" step="0.1">
+                        </div>
+                        <div class="input-group">
+                            <label for="limit-sd80">80m SD Limit (per 200m block) (mm)</label>
+                            <input type="number" id="limit-sd80" placeholder="20" value="20" min="1" max="100">
                         </div>
                     </div>
-                </div>
-                
-                <!-- Top Horizontal Zoom Control -->
-                <div class="top-zoom-container" style="display: flex; justify-content: space-between; align-items: center; gap: 15px; flex-wrap: wrap;">
-                    <div class="zoom-group-horizontal" style="flex: 1; display: flex; align-items: center; gap: 15px; min-width: 250px;">
-                        <label for="zoom-horizontal-slider"><i class="fa-solid fa-magnifying-glass-plus"></i> Horizontal Zoom</label>
-                        <input type="range" id="zoom-horizontal-slider" min="1" max="100" value="1">
-                    </div>
-                    <div class="chart-shortcuts-info" style="font-size: 0.8rem; color: var(--text-muted); display: flex; gap: 15px; align-items: center; flex-wrap: wrap;">
-                        <span><i class="fa-solid fa-mouse-pointer" style="color: #60a5fa;"></i> Drag: Pan X/Y</span>
-                        <span><i class="fa-solid fa-sliders" style="color: #a78bfa;"></i> Sliders: Zoom H/V</span>
-                        <button id="btn-reset-view" class="btn secondary" style="padding: 2px 10px; font-size: 0.75rem; height: 26px; border-radius: 6px;">
-                            Reset View
-                        </button>
-                    </div>
-                </div>
 
-                <div class="charts-layout-container">
-                    <!-- Left Vertical Zoom Control -->
-                    <div class="vertical-zoom-container">
-                        <span class="vertical-zoom-label"><i class="fa-solid fa-arrows-up-down"></i> Vert Zoom</span>
-                        <div class="vertical-slider-wrapper">
-                            <input type="range" id="zoom-vertical-left-slider" min="1" max="100" value="1">
+                    <div class="action-bar">
+                        <div class="help-text">
+                            * Note: Chainage formats can be Km/m (502.500, 502/500) or Station Number (1,2,3,A,B). Change the 'Chainage Format' selector to match your input style.
                         </div>
-                        <span id="val-vertical-zoom">1x</span>
-                    </div>
-
-                    <!-- Canvases -->
-                    <div class="charts-canvas-container">
-                        <div style="position: relative; height: 500px; width: 100%;">
-                            <canvas id="profile-chart"></canvas>
-                        </div>
-                        <div style="position: relative; height: 280px; width: 100%; margin-top: 1rem;">
-                            <canvas id="lift-chart"></canvas>
+                        <div class="action-buttons">
+                            <button id="btn-generate" class="btn primary">
+                                <i class="fa-solid fa-table-cells"></i> Generate Grid
+                            </button>
+                            <button id="btn-download-template" class="btn secondary">
+                                <i class="fa-solid fa-file-excel"></i> Template
+                            </button>
+                            <input type="file" id="excel-upload" accept=".xlsx, .xls" style="display: none;">
+                            <button id="btn-import-excel" class="btn secondary">
+                                <i class="fa-solid fa-file-import"></i> Import Excel
+                            </button>
+                            <button id="btn-reset" class="btn secondary" style="background-color: var(--danger); color: white;">
+                                <i class="fa-solid fa-rotate-right"></i> Reset
+                            </button>
                         </div>
                     </div>
-                </div>
-            </section>
+                </section>
+            </div>
 
-            <!-- Result Section -->
-            <section id="result-section" class="card hidden">
-                <div class="card-header" style="flex-wrap: wrap; gap: 10px;">
-                    <div style="display: flex; align-items: center; gap: 15px; flex-wrap: wrap;">
-                        <h2><i class="fa-solid fa-square-poll-vertical"></i> Optimization Results</h2>
-                        <div class="search-container">
-                            <i class="fa-solid fa-magnifying-glass"></i>
-                            <input type="text" id="result-search" placeholder="Search Chainage...">
+            <!-- TAB 2: Data Entry & Alignment Optimization Engine -->
+            <div id="tab-data" class="tab-panel hidden">
+                <!-- Data Entry Section -->
+                <section id="data-entry-section" class="card">
+                    <div class="card-header" style="flex-wrap: wrap; gap: 10px; display: flex; justify-content: space-between; align-items: center;">
+                        <div style="display: flex; align-items: center; gap: 15px; flex-wrap: wrap;">
+                            <h2><i class="fa-solid fa-pen-to-square"></i> Data Entry</h2>
+                            <div class="search-container">
+                                <i class="fa-solid fa-magnifying-glass"></i>
+                                <input type="text" id="data-entry-search" placeholder="Search Station...">
+                            </div>
+                        </div>
+                        <div style="display: flex; gap: 10px;">
+                            <input type="file" id="post-tamping-upload" accept=".xlsx, .xls" style="display: none;">
+                            <button id="btn-import-post" class="btn secondary" style="font-size: 0.9rem; border-color: #34d399; color: #34d399;">
+                                <i class="fa-solid fa-file-import"></i> Post-Tamping Data
+                            </button>
                         </div>
                     </div>
-                    <div class="action-buttons">
-                        <button id="btn-export-pdf" class="btn secondary">
-                            <i class="fa-solid fa-file-pdf"></i> Export PDF Report
-                        </button>
-                        <button id="btn-export-tamping-pdf" class="btn secondary">
-                            <i class="fa-solid fa-file-pdf"></i> Export Tamping PDF
-                        </button>
-                        <button id="btn-export-excel" class="btn secondary">
-                            <i class="fa-solid fa-file-excel"></i> Export Excel
-                        </button>
+                    <div class="table-container">
+                        <table id="data-entry-table">
+                            <thead>
+                                <tr>
+                                    <th style="width: 60px;">Lock</th>
+                                    <th style="width: 80px;">No.</th>
+                                    <th>Chainage</th>
+                                    <th>Existing Level (m)</th>
+                                    <th>Proposed Level (m)</th>
+                                    <th>Max Lift (mm)</th>
+                                    <th>Max Lower (mm)</th>
+                                    <th>Remark</th>
+                                </tr>
+                            </thead>
+                            <tbody id="data-entry-table-body">
+                                <!-- Dynamic rows loaded here -->
+                            </tbody>
+                        </table>
                     </div>
-                </div>
+                </section>
 
-                <div class="table-container">
-                    <table id="result-table">
-                        <thead>
-                            <tr>
-                                <th rowspan="2" style="width: 80px; text-align: center; vertical-align: middle;">No.</th>
-                                <th rowspan="2" style="vertical-align: middle;">Chainage</th>
-                                <th rowspan="2" style="vertical-align: middle;">Existing Level (m)</th>
-                                <th rowspan="2" style="vertical-align: middle;">Proposed Level (m)</th>
-                                <th rowspan="2" style="vertical-align: middle;">Lift/Lower (mm)</th>
-                                <th colspan="4" style="text-align: center; border-bottom: 1px solid var(--border-light);">20m Chord</th>
-                                <th colspan="4" style="text-align: center; border-bottom: 1px solid var(--border-light);">80m Chord</th>
-                            </tr>
-                            <tr>
-                                <th style="text-align: center;">Exist. V</th>
-                                <th style="text-align: center;">Prop. V</th>
-                                <th style="text-align: center;">Exist. SD</th>
-                                <th style="text-align: center;">Prop. SD</th>
-                                <th style="text-align: center;">Exist. V</th>
-                                <th style="text-align: center;">Prop. V</th>
-                                <th style="text-align: center;">Exist. SD</th>
-                                <th style="text-align: center;">Prop. SD</th>
-                            </tr>
-                        </thead>
-                        <tbody id="result-table-body">
-                            <!-- Dynamic rows loaded here -->
-                        </tbody>
-                    </table>
-                </div>
-                <div style="margin-top: 1.5rem; display: flex; justify-content: flex-end;">
-                    <button id="btn-back-to-config-bottom" class="btn secondary">
-                        <i class="fa-solid fa-arrow-up"></i> Back to Configuration Panel
-                    </button>
-                </div>
-            </section>
+                <!-- Optimizer Control Card -->
+                <section id="optimizer-section" class="card">
+                    <div class="card-header">
+                        <h2><i class="fa-solid fa-bolt"></i> Alignment Optimization Engine</h2>
+                        <div class="action-buttons">
+                            <button id="btn-run-solver" class="btn success">
+                                <i class="fa-solid fa-play"></i> Optimize
+                            </button>
+                            <button id="btn-stop-solver" class="btn danger hidden">
+                                <i class="fa-solid fa-stop"></i> Stop
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Optimization Parameters -->
+                    <div class="config-grid optimizer-grid">
+                        <div class="input-group">
+                            <label for="opt-smooth-weight">Smoothness Emphasis Factor</label>
+                            <select id="opt-smooth-weight">
+                                <option value="1">Low (Allows more level changes, fits existing track closer)</option>
+                                <option value="10">Medium (Standard track alignment smoothing)</option>
+                                <option value="50">High (Flattens humps/dips aggressively, pushes towards limits)</option>
+                                <option value="200" selected>Extreme (Very flat vertical profile, maximum possible smoothing)</option>
+                            </select>
+                        </div>
+                        <div class="input-group">
+                            <label for="opt-iterations">Max Iterations</label>
+                            <input type="number" id="opt-iterations" value="1000" min="100" max="10000" step="100">
+                        </div>
+                        <div class="input-group">
+                            <label>Endpoint Boundary Conditions</label>
+                            <div style="font-size: 0.9rem; margin-top: 0.5rem; color: var(--text-muted);">
+                                <i class="fa-solid fa-lock" style="color: var(--warning);"></i> <b>Locked (0 lift/lower)</b> for first/last stations.
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Progress bar -->
+                    <div id="solver-progress-card" class="progress-card hidden">
+                        <div class="progress-container">
+                            <div class="progress-bar-bg">
+                                <div id="solver-progress-fill" class="progress-bar-fill"></div>
+                            </div>
+                            <span id="solver-progress-text" class="progress-text">Optimizing: 0%</span>
+                        </div>
+                    </div>
+                </section>
+            </div>
+
+            <!-- TAB 3: Optimization Results & Compliance Dashboard -->
+            <div id="tab-results" class="tab-panel hidden">
+                <!-- Dashboard Summary Statistics Section -->
+                <section id="stats-section" class="card">
+                    <div class="card-header">
+                        <h2><i class="fa-solid fa-chart-pie"></i> Optimization & Compliance Dashboard</h2>
+                    </div>
+                    <div class="summary-stats">
+                        <div id="stat-compliance" class="stat-box">
+                            <span class="stat-label">Compliance Status</span>
+                            <span id="val-compliance" class="stat-value">-</span>
+                            <span class="stat-limit">(Target: 0 Fails)</span>
+                        </div>
+                        <div id="stat-lift" class="stat-box">
+                            <span class="stat-label">Max Lift Achieved</span>
+                            <span id="val-max-lift" class="stat-value">0.0 mm</span>
+                            <span id="limit-disp-lift" class="stat-limit">(Limit: 50 mm)</span>
+                        </div>
+                        <div id="stat-lower" class="stat-box">
+                            <span class="stat-label">Max Lower Achieved</span>
+                            <span id="val-max-lower" class="stat-value">0.0 mm</span>
+                            <span id="limit-disp-lower" class="stat-limit">(Limit: 0 mm)</span>
+                        </div>
+                        <div id="stat-v20" class="stat-box">
+                            <span class="stat-label">Max 20m Versine</span>
+                            <span id="val-max-v20" class="stat-value">0.0 mm</span>
+                            <span id="limit-disp-v20" class="stat-limit">(Limit: 5 mm)</span>
+                        </div>
+                        <div id="stat-v80" class="stat-box">
+                            <span class="stat-label">Max 80m Versine</span>
+                            <span id="val-max-v80" class="stat-value">0.0 mm</span>
+                            <span id="limit-disp-v80" class="stat-limit">(Limit: 40 mm)</span>
+                        </div>
+                        <div id="stat-sd20" class="stat-box">
+                            <span class="stat-label">Max 20m Block SD</span>
+                            <span id="val-max-sd20" class="stat-value">0.0 mm</span>
+                            <span id="limit-disp-sd20" class="stat-limit">(Limit: 2 mm)</span>
+                        </div>
+                        <div id="stat-sd80" class="stat-box">
+                            <span class="stat-label">Max 80m Block SD</span>
+                            <span id="val-max-sd80" class="stat-value">0.0 mm</span>
+                            <span id="limit-disp-sd80" class="stat-limit">(Limit: 20 mm)</span>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- Result Section -->
+                <section id="result-section" class="card">
+                    <div class="card-header" style="flex-wrap: wrap; gap: 10px;">
+                        <div style="display: flex; align-items: center; gap: 15px; flex-wrap: wrap;">
+                            <h2><i class="fa-solid fa-square-poll-vertical"></i> Optimization Results</h2>
+                            <div class="search-container">
+                                <i class="fa-solid fa-magnifying-glass"></i>
+                                <input type="text" id="result-search" placeholder="Search Chainage...">
+                            </div>
+                        </div>
+                        <div class="action-buttons">
+                            <button id="btn-export-pdf" class="btn secondary">
+                                <i class="fa-solid fa-file-pdf"></i> Export PDF Report
+                            </button>
+                            <button id="btn-export-tamping-pdf" class="btn secondary">
+                                <i class="fa-solid fa-file-pdf"></i> Export Tamping PDF
+                            </button>
+                            <button id="btn-export-excel" class="btn secondary">
+                                <i class="fa-solid fa-file-excel"></i> Export Excel
+                            </button>
+                        </div>
+                    </div>
+
+                    <div class="table-container">
+                        <table id="result-table">
+                            <thead>
+                                <!-- Rebuilt dynamically by rebuildResultTable() in script.js
+                                     Columns: No. | Chainage | Existing Level | Proposed Level
+                                     [Post Tamp. Level | Deviation] (only when post-tamping data loaded)
+                                     | Lift/Lower | 20m Chord (Exist.V, Prop.V, Exist.SD, Prop.SD)
+                                     | 80m Chord  (Exist.V, Prop.V, Exist.SD, Prop.SD)        -->
+                            </thead>
+                            <tbody id="result-table-body">
+                                <!-- Dynamic rows loaded here -->
+                            </tbody>
+                        </table>
+                    </div>
+                </section>
+            </div>
+
+            <!-- TAB 4: Vertical Alignment Profile -->
+            <div id="tab-profile" class="tab-panel hidden">
+                <section id="chart-section" class="card">
+                    <div class="card-header" style="flex-wrap: wrap; gap: 10px;">
+                        <div style="display: flex; align-items: center; gap: 15px; flex-wrap: wrap;">
+                            <h2><i class="fa-solid fa-chart-line"></i> Vertical Alignment Profile</h2>
+                            <div class="search-container">
+                                <i class="fa-solid fa-magnifying-glass"></i>
+                                <input type="text" id="graph-search" placeholder="Go to Chainage (e.g. 500.520)">
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- Multi-Section Gradient Calculator Bar -->
+                    <div class="gradient-tool-container">
+                        <div class="gradient-controls-row">
+                            <span class="gradient-tool-title">
+                                <i class="fa-solid fa-ruler-combined" style="color: #f59e0b;"></i> Gradient Sections (A, B, C...)
+                            </span>
+                            <div class="gradient-control-item">
+                                <label for="grad-station-add">Add Point</label>
+                                <select id="grad-station-add" class="gradient-select">
+                                    <option value="">-- Select Station --</option>
+                                </select>
+                            </div>
+                            <div class="gradient-control-item">
+                                <label for="grad-profile-type">Grade Line</label>
+                                <select id="grad-profile-type" class="gradient-select">
+                                    <option value="existing" selected>Existing Level</option>
+                                    <option value="proposed">Proposed Level</option>
+                                    <option value="post">Post-Tamping Level</option>
+                                </select>
+                            </div>
+                            <button id="btn-pick-gradient" class="btn secondary gradient-btn" title="Click multiple stations A, B, C, D... on the profile graph">
+                                <i class="fa-solid fa-crosshairs"></i> Pick on Graph
+                            </button>
+                            <button id="btn-undo-gradient" class="btn secondary gradient-btn hidden" title="Remove last added station point">
+                                <i class="fa-solid fa-rotate-left"></i> Undo
+                            </button>
+                            <button id="btn-clear-gradient" class="btn secondary gradient-btn hidden" title="Clear all gradient points">
+                                <i class="fa-solid fa-xmark"></i> Clear
+                            </button>
+                        </div>
+                        <div id="gradient-readout-row" class="gradient-readout-row hidden"></div>
+                    </div>
+
+                    <!-- Attached Horizontal Zoom Control -->
+                    <div class="top-zoom-container" style="display: flex; justify-content: space-between; align-items: center; gap: 15px; flex-wrap: wrap;">
+                        <div class="zoom-group-horizontal" style="flex: 1; display: flex; align-items: center; gap: 15px; min-width: 250px;">
+                            <label for="zoom-horizontal-slider"><i class="fa-solid fa-magnifying-glass-plus"></i> Horizontal Zoom</label>
+                            <input type="range" id="zoom-horizontal-slider" min="1" max="100" value="1">
+                        </div>
+                        <div class="chart-shortcuts-info" style="font-size: 0.8rem; color: var(--text-muted); display: flex; gap: 15px; align-items: center; flex-wrap: wrap;">
+                            <span><i class="fa-solid fa-mouse-pointer" style="color: #60a5fa;"></i> Drag: Pan X/Y</span>
+                            <span><i class="fa-solid fa-sliders" style="color: #a78bfa;"></i> Sliders: Zoom H/V</span>
+                            <button id="btn-reset-view" class="btn secondary" style="padding: 2px 10px; font-size: 0.75rem; height: 26px; border-radius: 6px;">
+                                Reset View
+                            </button>
+                        </div>
+                    </div>
+
+                    <div class="charts-layout-container">
+                        <!-- Left Vertical Zoom Control -->
+                        <div class="vertical-zoom-container">
+                            <span class="vertical-zoom-label"><i class="fa-solid fa-arrows-up-down"></i> Vert Zoom</span>
+                            <div class="vertical-slider-wrapper">
+                                <input type="range" id="zoom-vertical-left-slider" min="1" max="100" value="1">
+                            </div>
+                            <span id="val-vertical-zoom">1x</span>
+                        </div>
+
+                        <!-- Profile Canvas -->
+                        <div class="charts-canvas-container">
+                            <div class="profile-canvas-wrap">
+                                <canvas id="profile-chart"></canvas>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+            </div>
+
+            <!-- TAB 5: Lift / Lower Line & Bar Graph -->
+            <div id="tab-lift" class="tab-panel hidden">
+                <section id="lift-chart-section" class="card">
+                    <div class="card-header" style="flex-wrap: wrap; gap: 10px;">
+                        <div style="display: flex; align-items: center; gap: 15px; flex-wrap: wrap; width: 100%;">
+                            <h2><i class="fa-solid fa-chart-column"></i> Lift / Lower Profile</h2>
+                            <div class="search-container">
+                                <i class="fa-solid fa-magnifying-glass"></i>
+                                <input type="text" id="lift-graph-search" placeholder="Go to Chainage (e.g. 500.520)">
+                            </div>
+                            <div id="lift-extremes-summary" class="lift-extremes-summary hidden"></div>
+                        </div>
+                    </div>
+
+                    <!-- Lift Chart Horizontal Zoom Control -->
+                    <div class="top-zoom-container" style="display: flex; justify-content: space-between; align-items: center; gap: 15px; flex-wrap: wrap;">
+                        <div class="zoom-group-horizontal" style="flex: 1; display: flex; align-items: center; gap: 15px; min-width: 250px;">
+                            <label for="zoom-horizontal-lift-slider"><i class="fa-solid fa-magnifying-glass-plus"></i> Horizontal Zoom</label>
+                            <input type="range" id="zoom-horizontal-lift-slider" min="1" max="100" value="1">
+                        </div>
+                        <div class="chart-shortcuts-info" style="font-size: 0.8rem; color: var(--text-muted); display: flex; gap: 15px; align-items: center; flex-wrap: wrap;">
+                            <span><i class="fa-solid fa-mouse-pointer" style="color: #60a5fa;"></i> Drag: Pan X</span>
+                            <span><i class="fa-solid fa-sliders" style="color: #a78bfa;"></i> Slider: Zoom H</span>
+                            <button id="btn-reset-lift-view" class="btn secondary" style="padding: 2px 10px; font-size: 0.75rem; height: 26px; border-radius: 6px;">
+                                Reset View
+                            </button>
+                        </div>
+                    </div>
+
+                    <div class="lift-line-canvas-wrap">
+                        <canvas id="lift-line-chart"></canvas>
+                    </div>
+                    <div class="lift-bar-canvas-wrap">
+                        <canvas id="lift-chart"></canvas>
+                    </div>
+                </section>
+            </div>
         </main>
 
         <!-- Updates Modal -->
@@ -417,7 +517,7 @@
                 </div>
                 <div class="modal-body" style="line-height: 1.6; padding: 10px 0;">
                     <p style="font-size: 1.2rem; font-weight: 600; margin-bottom: 0.5rem;">TrackLift Pro</p>
-                    <p style="color: var(--text-muted); font-size: 0.95rem; margin-bottom: 1.5rem;">Version 1.0.5</p>
+                    <p style="color: var(--text-muted); font-size: 0.95rem; margin-bottom: 1.5rem;">Version 1.1.0</p>
                     <p>Designed and Programmed by</p>
                     <p style="font-size: 1.15rem; font-weight: 700; color: #60a5fa;">SHANIL G D (SSE PWAY)</p>
                     <p style="color: var(--text-muted); font-size: 0.9rem; margin-top: 0.5rem;">Southern Railway, India</p>
@@ -431,9 +531,29 @@
                 <span class="close-modal" id="close-changelog">&times;</span>
                 <div class="modal-header" style="border-bottom: 1px solid var(--card-border); margin-bottom: 1.5rem; padding-bottom: 0.75rem;">
                     <h2><i class="fa-solid fa-list" style="color: #34d399;"></i> What's New</h2>
-                    <p style="color: var(--text-muted); font-size: 0.95rem; margin-bottom: 1.5rem;">Version 1.0.5</p>
+                    <p style="color: var(--text-muted); font-size: 0.95rem; margin-bottom: 1.5rem;">Version 1.1.0</p>
                 </div>
                 <div class="modal-body" style="max-height: 400px; overflow-y: auto; text-align: left; line-height: 1.5;">
+                    <div style="margin-bottom: 1.5rem;">
+                        <h3 style="color: #60a5fa; margin-bottom: 0.25rem;">v1.1.0 (December 2026)</h3>
+                        <ul style="padding-left: 1.25rem;">
+                            <li><strong>5-Tab Full-Screen Workspace:</strong> Organized the interface into dedicated tabs (<i>Setup &amp; Constraints</i>, <i>Data Entry &amp; Optimizer</i>, <i>Optimization Results</i>, <i>Vertical Profile</i>, <i>Lift / Lower Graph</i>) with full-width responsiveness, symmetric setup fields (<i>Chainage Format</i> first), and automatic opening of <i>Optimization Results</i> upon clicking <i>Optimize</i>.</li>
+                            <li><strong>Multi-Section Gradient Calculator (A, B, C...):</strong> Select two or more stations via dropdown or <i>Pick on Graph</i> to compute <code>1 in X</code> (integer rounded) and <code>%</code> gradients across consecutive sections (<code>AB</code>, <code>BC</code>, <code>CD</code>...) along increasing chainage, with dashed grade lines, section badges, scrollable multi-row table, and dynamic proportional graph &amp; vertical-slider resizing.</li>
+                            <li><strong>Lift / Lower Line Graph &amp; Peak Summary:</strong> Added a continuous Lift/Lower line graph with a horizontal <code>0 mm (Datum)</code> line directly above the bar chart, 600ms tooltip hover delay on both charts, and header chips displaying Max Lift &amp; Max Lower values with comma-separated station chainages.</li>
+                            <li><strong>Letter, Word &amp; Alphanumeric Station Support + Extra/Short Km Handling:</strong> Extended Station Number mode to accept letters (<code>A–Z</code>, <code>AA–AZ</code>), prefixed numbers (<code>TP1–TP10</code>), comma-separated words/mixed lists (<code>1, 2, 3, A, B</code>), and Excel word labels alongside extra (<code>509/1030 &rarr; 510/010</code>) and short (<code>509/970 &rarr; 510/010</code>) kilometers.</li>
+                            <li><strong>Compliance Limits, Excel Keyboard Navigation &amp; Styled ExcelJS Export:</strong> Added muted <code>(Limit: X mm)</code> values beneath Dashboard KPI cards, Excel-style arrow/Enter cell navigation in Data Entry, non-blocking in-app Reset/Alert dialogs, and ExcelJS-powered styled Level Book &amp; Template exports with bold backfilled headers and Max Lift/Lower &amp; Out-of-Limit cell highlights.</li>
+                        </ul>
+                    </div>
+                    <div style="margin-bottom: 1.5rem;">
+                        <h3 style="color: #60a5fa; margin-bottom: 0.25rem;">v1.0.6 (November 2026)</h3>
+                        <ul style="padding-left: 1.25rem;">
+                            <li><strong>Post-Tamping Survey & Verification:</strong> Added direct Excel/CSV import for post-tamping level surveys. Features an interactive profile chart comparison overlay (green dashed trace), dynamic result table expansion with "Post Tamp. Level (m)" and "Deviation (mm)" columns, and automatic &plusmn;3mm tolerance warning alerts styled natively for the dark UI.</li>
+                            <li><strong>Project Save & Load:</strong> Complete workspace persistence (.json format) allowing users to save and reload the entire state including raw station data, configuration parameters, station locks, remarks, and post-tamping records.</li>
+                            <li><strong>Flexible Stationing & Auto-Detection:</strong> Native support for continuous relative station numbers (e.g. -2, -1, 0, 1, 2) alongside standard chainages (km/m). Station intervals and input formats are automatically detected upon loading.</li>
+                            <li><strong>Tamping PDF Kilometer Rollover Fix:</strong> Corrected intermediate chainage calculations at kilometer-boundary crossings (e.g., intermediate points between 494/993 and 495/003 now correctly display as 494/996 and 495/000). Spline evaluation is now conducted in true physical metre space, eliminating runaway cubic spline extrapolation spikes.</li>
+                            <li><strong>Calculation Tooltip Inspection:</strong> Added real-time mathematical calculation breakdown tooltips for 20m/80m chord versines and 200m rolling SD, with a 600ms hover-intent delay to prevent visual obstruction while reading adjacent table rows.</li>
+                        </ul>
+                    </div>
                     <div style="margin-bottom: 1.5rem;">
                         <h3 style="color: #60a5fa; margin-bottom: 0.25rem;">v1.0.5 (June 2026)</h3>
                         <ul style="padding-left: 1.25rem;">
@@ -544,13 +664,29 @@
                     <h4 style="color: #a78bfa; margin-bottom: 0.25rem;">2.5 The Hybrid Engine: Cubic Spline & Linear Interpolation</h4>
                     <p style="margin-bottom: 1.5rem;">
                         In order to make this software handy for field units during execution, an additional tamping PDF report can be generated, which gives lift/lower values at every 3.33m intervals. TrackLift-Pro utilizes a unique Hybrid Engine:
-                        <br>&bull; <b>Proposed Profile (Cubic Spline):</b> A Natural Cubic Spline algorithm is applied to mathematically trace the physical elastic bending of the rail curve, outputting micro-precise 3.33m intermediate marks.
+                        <br>&bull; <b>Proposed Profile (Cubic Spline):</b> A Natural Cubic Spline algorithm is applied to mathematically trace the physical elastic bending of the rail curve, outputting micro-precise 3.33m intermediate marks. Intermediate evaluations are computed in true physical metre space, completely eliminating kilometer-rollover distortions at boundary stations.
                         <br>&bull; <b>Existing Profile (Linear Interpolation):</b> To prevent artificial 'overshoots' and phantom potholes in the jagged existing profile, stable Linear Interpolation is actively used.
+                    </p>
+
+                    <h4 style="color: #a78bfa; margin-bottom: 0.25rem;">2.6 Post-Tamping Quality Verification & Deviation Analysis</h4>
+                    <p style="margin-bottom: 1.5rem;">
+                        To verify whether track tamping achieved the intended design geometry in the field, TrackLift-Pro provides post-tamping verification. Surveyed rail levels recorded after tamping operations can be imported directly into the project. The deviation at each station is evaluated in millimeters as:
+                        <br><br>
+                        <code style="background: rgba(15, 23, 42, 0.6); padding: 4px 8px; border-radius: 4px; color: #60a5fa;">Deviation (mm) = (Post-Tamping Level - Proposed Level) &times; 1000</code>
+                        <br><br>
+                        Deviations exceeding &plusmn;3 mm are automatically flagged in red as out-of-tolerance variations, allowing field engineers to pinpoint stations requiring spot tamping or realignment.
                     </p>
 
                     <h3 style="color: #60a5fa; margin-bottom: 0.5rem;">3. User Interface Guide</h3>
                     <ul style="padding-left: 1.5rem; margin-bottom: 1rem;">
+                        <li><b>5-Tab Workspace:</b> Navigate cleanly across <i>Setup &amp; Constraints</i>, <i>Data Entry &amp; Optimizer</i>, <i>Optimization Results</i>, <i>Vertical Profile</i>, and <i>Lift / Lower Graph</i> without scrolling long vertical pages. Clicking <b>Optimize</b> automatically opens the <i>Optimization Results</i> tab when finished.</li>
                         <li><b>Project Details:</b> Optional metadata fields (Zone/Division/Chainage) that automatically print on PDF and Excel exports.</li>
+                        <li><b>Save &amp; Load Project:</b> Save complete project workspaces (.tlp) including all surveyed levels, station labels, optimization settings, station locks, remarks, and post-tamping data. Projects can be reloaded at any time to resume analysis.</li>
+                        <li><b>Post-Tamping Import &amp; Chart Overlay:</b> Click 'Post-Tamping Data' in the Data Entry tab to upload post-execution survey readings (Excel/CSV). The interactive profile chart overlays a green dashed post-tamping profile for visual comparison, and the Optimization Results table dynamically generates matching columns for post-tamping levels and deviations.</li>
+                        <li><b>Chainage Format, Word Stations &amp; Extra/Short Km:</b> Choose <code>Km/m</code> (<code>502.500</code>, <code>502/500</code>, <code>500+010</code>, including extra/short km crossings like <code>509/1030</code>) or <code>Station Number</code> (supporting integers <code>-2, -1, 0, 1, 2</code>, letters <code>A–Z</code>, prefixed labels <code>TP1–TP10</code>, comma lists like <code>1, 2, 3, A, B</code>, or arbitrary words imported from Excel spaced by <i>Station Interval (m)</i>).</li>
+                        <li><b>Excel-Style Grid Navigation:</b> Inside Data Entry cells, use <code>&uarr;/&darr;/&larr;/&rarr;</code> arrow keys or <code>Enter</code> / <code>Shift+Enter</code> to move directly between cells without altering numeric values.</li>
+                        <li><b>Multi-Section Gradient Calculator (A, B, C...):</b> On the <i>Vertical Profile</i> tab, add stations via the dropdown or <b>Pick on Graph</b> to evaluate gradients (<code>1 in X</code> and <code>%</code> along increasing chainage) across sections <code>AB, BC, CD...</code> on Existing, Proposed, or Post-Tamping lines, with interactive dashed overlays and proportional graph resizing.</li>
+                        <li><b>Vertical Profile &amp; Lift/Lower Graphs:</b> Use synced Horizontal Zoom sliders, the proportional Vertical Zoom slider (exaggeration), and click-and-drag panning. The <i>Lift / Lower Graph</i> tab includes a continuous Lift/Lower line graph with a horizontal <code>0 mm (Datum)</code> line above the bar chart, 600ms hover tooltip delays, and header summary badges listing Max Lift / Max Lower chainages.</li>
                         <li><b>Interval Rule:</b> For the 20m and 80m chord checks to be valid, your station interval MUST be a clean divisor of 10m (e.g. 10m, 5m, 2m, 1m).</li>
                         <li><b>Smoothness Emphasis Factor:</b> 
                             <ul>
@@ -560,8 +696,9 @@
                                 <li><i>Extreme (Weight=200):</i> Overwhelming penalty to any defect. Relentlessly lifts track to achieve glass-like surface.</li>
                             </ul>
                         </li>
-                        <li><b>Max Lift/Lower:</b> Global boundaries. Local overrides can be provided directly in the data table.</li>
+                        <li><b>Max Lift/Lower &amp; Compliance Limits:</b> Global limits and per-station overrides appear directly inside the table and below each Compliance Dashboard value in brackets <code>(Limit: X mm)</code> for instant visual comparison.</li>
                         <li><b>Lock Checkbox:</b> Tick the 'Locked' box to force the optimizer to maintain the exact existing level at that point. The first and last stations are always auto-locked to avoid lifting at start/end stations.</li>
+                        <li><b>Calculation Tooltips &amp; Styled ExcelJS Reports:</b> Hover over versine or SD cells in Optimization Results for step-by-step calculation popups. Exported Level Book Excel workbooks use ExcelJS for bold backfilled headers, frozen panes, highlighted Max Lift/Lower peaks, and red out-of-limit cell highlights.</li>
                     </ul>
 
                     <h3 style="color: #60a5fa; margin-bottom: 0.5rem;">4. Technical Constraints & Limitations</h3>
@@ -573,6 +710,23 @@
                     <p style="margin-bottom: 1.5rem;">
                         Standard Deviation is calculated over a 200m "rolling window". For the first 100m, the software "locks" the window to evaluate the absolute first 200m chunk of the track (the SD for these stations will be identical). Similarly, the last 100m locks to the final 200m chunk. The middle section reverts to the dynamic, rolling window centered on each station.
                     </p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Confirm / Alert Dialog Modal (prevents Windows Electron native alert/confirm focus freeze) -->
+        <div id="dialog-modal" class="modal hidden">
+            <div class="modal-content" style="max-width: 440px; text-align: center;">
+                <span class="close-modal" id="close-dialog">&times;</span>
+                <div class="modal-header" style="justify-content: center; border-bottom: none; margin-bottom: 0.75rem; padding-bottom: 0;">
+                    <h2 id="dialog-title"><i class="fa-solid fa-triangle-exclamation" style="color: #f59e0b;"></i> Confirm</h2>
+                </div>
+                <div class="modal-body" style="padding: 8px 0 4px;">
+                    <p id="dialog-message" style="font-size: 1rem; color: var(--text-main); line-height: 1.5; margin-bottom: 1.5rem;"></p>
+                    <div style="display: flex; justify-content: center; gap: 12px;">
+                        <button id="btn-dialog-cancel" class="btn secondary">Cancel</button>
+                        <button id="btn-dialog-confirm" class="btn danger">Confirm</button>
+                    </div>
                 </div>
             </div>
         </div>
@@ -593,6 +747,7 @@
 
     <!-- Pre-packaged Libraries -->
     <script src="lib/chart.js"></script>
+    <script src="lib/exceljs.min.js"></script>
     <script src="lib/xlsx.full.min.js"></script>
     <script src="lib/jspdf.umd.min.js"></script>
     <script src="lib/jspdf.plugin.autotable.min.js"></script>
